@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="theme-color" content="#101b2b">
+
+    <meta name="description"
+          content="Riderz - Smart Ride Sharing Application. Share journeys, discover rides and travel together.">
+
+    <title>Riderz | Better Journeys Together</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="./css/style.css">
+
+</head>
+
+<body>
+
+    <!-- Application Container -->
+    <div id="app">
+
+        <!--  
+             NAVIGATION BAR
+        = -->
+
+        <header class="topbar">
+
+            <a href="./" class="brand" id="brandLogo" aria-label="Riderz home">
+
+                <span class="brand-mark">R</span>
+
+                <span class="brand-name">
+                    riderz<span class="brand-dot">.</span>
+                </span>
+
+            </a>
+
+
+            <!-- Navigation Links -->
+
+            <nav class="topnav" id="topnav">
+
+                <a href="#how">How it works</a>
+
+                <a href="#safety">Safety</a>
+
+            </nav>
+
+
+            <!-- Authentication Actions -->
+
+            <div class="top-actions" id="topActions">
+
+                <button class="btn btn-quiet"
+                        id="loginButton">
+                    Log in
+                </button>
+
+                <button class="btn btn-primary"
+                        id="registerButton">
+                    Get started <span>↗</span>
+                </button>
+
+            </div>
+
+        </header>
+
+
+        <!--  
+             MAIN APPLICATION VIEW
+
+             JavaScript dynamically renders:
+             1. Landing Page
+             2. Login
+             3. Registration
+             4. Traveler Dashboard
+             5. Rider Dashboard
+             6. Profile Setup
+             7. Ride Search
+             8. Booking
+             9. Payment
+        = -->
+
+        <main id="view" aria-live="polite">
+
+            <!-- Initial loading state -->
+
+            <div class="initial-loader">
+
+                <div class="loader-spinner"></div>
+
+                <p>Preparing your journey...</p>
+
+            </div>
+
+        </main>
+
+
+        <!--  
+             FOOTER
+        = -->
+
+        <footer class="footer">
+
+            <div>
+                © 2026 Riderz
+            </div>
+
+            <div>
+                Share the road. Share the ride.
+            </div>
+
+        </footer>
+
+
+        <!--  
+             GLOBAL NOTIFICATION / TOAST
+        = -->
+
+        <div id="toast"
+             class="toast"
+             role="status"
+             aria-live="polite">
+
+        </div>
+
+
+    </div>
+
+
+    <!--  
+         JAVASCRIPT ENTRY POINT
+    = -->
+
+    <script type="module" src="./js/app.js"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,311 @@
+
+name: riderz
+
+services:
+
+    # DATABASE
+  
+  mongodb:
+    image: mongo:8.0
+    restart: unless-stopped
+    volumes:
+      - mongodb_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - riderz-network
+
+
+    # MESSAGE BROKER
+  
+  rabbitmq:
+    image: rabbitmq:4-management
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USERNAME:?Set RABBITMQ_USERNAME in .env}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in .env}
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks:
+      - riderz-network
+
+
+    # USER SERVICE
+  
+  user-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+      args:
+        SERVICE: user-service
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: 8081
+      MONGODB_URI: mongodb://mongodb:27017/riderz_user_db
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: ${RABBITMQ_USERNAME}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      RIDERZ_JWT_SECRET: ${RIDERZ_JWT_SECRET:?Set RIDERZ_JWT_SECRET in .env}
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8081/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    networks:
+      - riderz-network
+
+
+    # RIDE SERVICE
+  
+  ride-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+      args:
+        SERVICE: ride-service
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: 8082
+      MONGODB_URI: mongodb://mongodb:27017/riderz_ride_db
+      USER_SERVICE_URL: http://user-service:8081
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: ${RABBITMQ_USERNAME}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      user-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8082/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    networks:
+      - riderz-network
+
+
+    # RIDE SEARCH SERVICE
+  
+  ride-search-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+      args:
+        SERVICE: ride-search-service
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: 8083
+      MONGODB_URI: mongodb://mongodb:27017/riderz_ride_search_db
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: ${RABBITMQ_USERNAME}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8083/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    networks:
+      - riderz-network
+
+
+    # BOOKING SERVICE
+  
+  booking-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+      args:
+        SERVICE: booking-service
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: 8084
+      MONGODB_URI: mongodb://mongodb:27017/riderz_booking_db
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: ${RABBITMQ_USERNAME}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      USER_SERVICE_URL: http://user-service:8081
+      RIDE_SERVICE_URL: http://ride-service:8082
+      PAYMENT_SERVICE_URL: http://payment-service:8085
+      PAYMENT_INTERNAL_SECRET: ${PAYMENT_INTERNAL_SECRET:?Set PAYMENT_INTERNAL_SECRET in .env}
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8084/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    networks:
+      - riderz-network
+
+
+    # PAYMENT SERVICE
+  
+  payment-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+      args:
+        SERVICE: payment-service
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: 8085
+      MONGODB_URI: mongodb://mongodb:27017/riderz_payment_db
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: ${RABBITMQ_USERNAME}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      BOOKING_SERVICE_URL: http://booking-service:8084
+      USER_SERVICE_URL: http://user-service:8081
+      PAYMENT_INTERNAL_SECRET: ${PAYMENT_INTERNAL_SECRET:?Set PAYMENT_INTERNAL_SECRET in .env}
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8085/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    networks:
+      - riderz-network
+
+
+    # NOTIFICATION SERVICE
+  
+  notification-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+      args:
+        SERVICE: notification-service
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: 8086
+      MONGODB_URI: mongodb://mongodb:27017/riderz_notification_db
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: ${RABBITMQ_USERNAME}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      USER_SERVICE_URL: http://user-service:8081
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      RIDERZ_NOTIFICATIONS_DELIVERY_ENABLED: "true"
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8086/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    networks:
+      - riderz-network
+
+
+    # API GATEWAY
+  
+  api-gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+      args:
+        SERVICE: api-gateway
+    restart: unless-stopped
+    environment:
+      SERVER_PORT: 8080
+      USER_SERVICE_URL: http://user-service:8081
+      RIDE_SERVICE_URL: http://ride-service:8082
+      RIDE_SEARCH_SERVICE_URL: http://ride-search-service:8083
+      BOOKING_SERVICE_URL: http://booking-service:8084
+      PAYMENT_SERVICE_URL: http://payment-service:8085
+      NOTIFICATION_SERVICE_URL: http://notification-service:8086
+    depends_on:
+      user-service:
+        condition: service_healthy
+      ride-service:
+        condition: service_healthy
+      ride-search-service:
+        condition: service_healthy
+      booking-service:
+        condition: service_healthy
+      payment-service:
+        condition: service_healthy
+      notification-service:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    networks:
+      - riderz-network
+
+
+    # FRONTEND
+  
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    restart: unless-stopped
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+    ports:
+      - "3000:80"
+    networks:
+      - riderz-network
+
+
+# PERSISTENT STORAGE
+
+volumes:
+  mongodb_data:
+  rabbitmq_data:
+
+
+# INTERNAL NETWORK
+
+networks:
+  riderz-network:
+    driver: bridge

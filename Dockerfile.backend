@@ -1,0 +1,36 @@
+# BUILD STAGE
+FROM maven:3.9-eclipse-temurin-17 AS build
+
+WORKDIR /workspace
+
+ARG SERVICE
+
+# Copy only the selected service
+COPY ${SERVICE}/ ./${SERVICE}/
+
+# Build the Spring Boot executable JAR
+RUN mvn -B -f "${SERVICE}/pom.xml" -DskipTests package
+
+# Select the executable JAR, excluding .jar.original
+RUN mkdir -p /app && \
+    JAR=$(find "${SERVICE}/target" -maxdepth 1 -type f \
+    -name "*.jar" ! -name "*.jar.original" | head -n 1) && \
+    test -n "$JAR" && \
+    cp "$JAR" /app/app.jar
+
+
+# RUNTIME STAGE
+FROM eclipse-temurin:17-jre-jammy
+
+WORKDIR /app
+
+# curl is used by Docker health checks
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends curl && \
+    rm -rf /var/lib/apt/lists/*
+
+COPY --from=build /app/app.jar /app/app.jar
+
+EXPOSE 8080
+
+ENTRYPOINT ["java", "-jar", "/app/app.jar"]
