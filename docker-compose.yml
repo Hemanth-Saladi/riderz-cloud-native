@@ -28,6 +28,8 @@ services:
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USERNAME:?Set RABBITMQ_USERNAME in .env}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD in .env}
+      TZ: Asia/Kolkata
+      JAVA_TOOL_OPTIONS: "-Duser.timezone=Asia/Kolkata"
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
     healthcheck:
@@ -51,6 +53,8 @@ services:
     restart: unless-stopped
     environment:
       SERVER_PORT: 8081
+      TZ: Asia/Kolkata
+      JAVA_TOOL_OPTIONS: "-Duser.timezone=Asia/Kolkata"
       MONGODB_URI: mongodb://mongodb:27017/riderz_user_db
       RABBITMQ_HOST: rabbitmq
       RABBITMQ_PORT: 5672
@@ -83,6 +87,8 @@ services:
     restart: unless-stopped
     environment:
       SERVER_PORT: 8082
+      TZ: Asia/Kolkata
+      JAVA_TOOL_OPTIONS: "-Duser.timezone=Asia/Kolkata"
       MONGODB_URI: mongodb://mongodb:27017/riderz_ride_db
       USER_SERVICE_URL: http://user-service:8081
       RABBITMQ_HOST: rabbitmq
@@ -115,6 +121,8 @@ services:
     restart: unless-stopped
     environment:
       SERVER_PORT: 8083
+      TZ: Asia/Kolkata
+      JAVA_TOOL_OPTIONS: "-Duser.timezone=Asia/Kolkata"
       MONGODB_URI: mongodb://mongodb:27017/riderz_ride_search_db
       RABBITMQ_HOST: rabbitmq
       RABBITMQ_PORT: 5672
@@ -146,6 +154,8 @@ services:
     restart: unless-stopped
     environment:
       SERVER_PORT: 8084
+      TZ: Asia/Kolkata
+      JAVA_TOOL_OPTIONS: "-Duser.timezone=Asia/Kolkata"
       MONGODB_URI: mongodb://mongodb:27017/riderz_booking_db
       RABBITMQ_HOST: rabbitmq
       RABBITMQ_PORT: 5672
@@ -181,6 +191,8 @@ services:
     restart: unless-stopped
     environment:
       SERVER_PORT: 8085
+      TZ: Asia/Kolkata
+      JAVA_TOOL_OPTIONS: "-Duser.timezone=Asia/Kolkata"
       MONGODB_URI: mongodb://mongodb:27017/riderz_payment_db
       RABBITMQ_HOST: rabbitmq
       RABBITMQ_PORT: 5672
@@ -215,6 +227,8 @@ services:
     restart: unless-stopped
     environment:
       SERVER_PORT: 8086
+      TZ: Asia/Kolkata
+      JAVA_TOOL_OPTIONS: "-Duser.timezone=Asia/Kolkata"
       MONGODB_URI: mongodb://mongodb:27017/riderz_notification_db
       RABBITMQ_HOST: rabbitmq
       RABBITMQ_PORT: 5672
@@ -250,6 +264,8 @@ services:
     restart: unless-stopped
     environment:
       SERVER_PORT: 8080
+      TZ: Asia/Kolkata
+      JAVA_TOOL_OPTIONS: "-Duser.timezone=Asia/Kolkata"
       USER_SERVICE_URL: http://user-service:8081
       RIDE_SERVICE_URL: http://ride-service:8082
       RIDE_SEARCH_SERVICE_URL: http://ride-search-service:8083
